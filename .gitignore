@@ -6,3 +6,4 @@ instance/
 .vscode/
 check.py
 testes/
+scripts/
