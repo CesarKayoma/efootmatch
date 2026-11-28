@@ -6,7 +6,11 @@ from unittest.mock import patch
 from app import create_app
 from app.extensions import db
 from app.models import Goal, Match, Player, Team, User
-from app.services.match_service import get_dashboard_stats, get_leaderboard_stats
+from app.services.match_service import (
+    get_dashboard_stats,
+    get_form_context,
+    get_leaderboard_stats,
+)
 from app.time_utils import format_local_date, utc_month_bounds
 
 
@@ -135,6 +139,25 @@ class DashboardMonthTests(unittest.TestCase):
         ]
         positions = [response.text.index(f'id="{control_id}"') for control_id in control_ids]
         self.assertEqual(positions, sorted(positions))
+
+    def test_motm_options_include_the_player_team(self):
+        context = get_form_context()
+
+        self.assertEqual(
+            context["all_players"],
+            [
+                {
+                    "id": self.cesar_player.id,
+                    "name": self.cesar_player.name,
+                    "label": "Jogador César - César",
+                },
+                {
+                    "id": self.breno_player.id,
+                    "name": self.breno_player.name,
+                    "label": "Jogador Breno - Breno",
+                },
+            ],
+        )
 
 
 if __name__ == "__main__":

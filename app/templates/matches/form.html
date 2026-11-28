@@ -149,7 +149,7 @@
 
             filtered.forEach((opt, index) => {
                 const li = document.createElement("li");
-                li.textContent = opt.name;
+                li.textContent = opt.label || opt.name;
                 li.id = listEl.id + "-opt-" + index;
                 li.setAttribute("role", "option");
                 li.className = "combo-option" + (index === highlighted ? " active" : "");
@@ -172,7 +172,7 @@
         }
 
         function selectOption(opt) {
-            inputEl.value = opt.name;
+            inputEl.value = opt.label || opt.name;
             hiddenEl.value = opt.id;
             listEl.style.display = "none";
             inputEl.setAttribute("aria-expanded", "false");
@@ -195,7 +195,9 @@
 
         inputEl.addEventListener("input", () => {
             const query = inputEl.value.toLowerCase();
-            filtered = currentOptions.filter((o) => o.name.toLowerCase().includes(query));
+            filtered = currentOptions.filter((o) =>
+                (o.label || o.name).toLowerCase().includes(query)
+            );
             highlighted = -1;
             hiddenEl.value = "";
             renderList();
@@ -248,7 +250,9 @@
                 }
 
                 const exactMatch = currentOptions.find(
-                    (o) => o.name.toLowerCase() === typed
+                    (o) =>
+                        o.name.toLowerCase() === typed ||
+                        (o.label || o.name).toLowerCase() === typed
                 );
 
                 if (exactMatch) {
@@ -291,7 +295,7 @@
     });
 
     {% if motm_player %}
-    motmCombo.selectOption({ id: {{ motm_player.id }}, name: {{ motm_player.name | tojson }} });
+    motmCombo.selectOption(allPlayers.find((player) => player.id === {{ motm_player.id }}));
     {% endif %}
 
     // =========================

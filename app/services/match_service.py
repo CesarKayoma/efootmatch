@@ -239,7 +239,15 @@ def get_form_context():
         breno.id: [{"id": p.id, "name": p.name} for p in breno.players],
     }
 
-    all_players = players_by_team[cesar.id] + players_by_team[breno.id]
+    all_players = [
+        {
+            "id": player["id"],
+            "name": player["name"],
+            "label": f'{player["name"]} - {team.name}',
+        }
+        for team in (cesar, breno)
+        for player in players_by_team[team.id]
+    ]
 
     return {
         "cesar_team": cesar,
