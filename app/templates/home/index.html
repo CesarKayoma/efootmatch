@@ -109,6 +109,48 @@
         </div>
     </section>
 
+    {% set max_wins = [stats.cesar_wins, stats.breno_wins]|max %}
+    <section class="dashboard-panel" aria-labelledby="wins-chart-title">
+        <div class="panel-heading">
+            <div>
+                <span class="dashboard-eyebrow">RESULTADOS</span>
+                <h2 id="wins-chart-title">Vitórias por time</h2>
+            </div>
+        </div>
+        <div
+            class="wins-chart-area"
+            role="img"
+            aria-label="Vitórias: César {{ stats.cesar_wins }}, Breno {{ stats.breno_wins }}"
+        >
+            <div class="wins-chart-column">
+                <span class="wins-chart-value">{{ stats.cesar_wins }}</span>
+                <div class="wins-chart-track">
+                    <span
+                        class="wins-chart-bar wins-chart-bar-cesar"
+                        style="height: {{ (stats.cesar_wins * 100 / max_wins) if max_wins else 0 }}%">
+                    </span>
+                </div>
+                <span class="wins-chart-label">
+                    <img class="team-crest ranking-team-crest" src="{{ url_for('static', filename='team-cesar.png') }}" alt="">
+                    César
+                </span>
+            </div>
+            <div class="wins-chart-column">
+                <span class="wins-chart-value">{{ stats.breno_wins }}</span>
+                <div class="wins-chart-track">
+                    <span
+                        class="wins-chart-bar wins-chart-bar-breno"
+                        style="height: {{ (stats.breno_wins * 100 / max_wins) if max_wins else 0 }}%">
+                    </span>
+                </div>
+                <span class="wins-chart-label">
+                    <img class="team-crest ranking-team-crest" src="{{ url_for('static', filename='team-breno.png') }}" alt="">
+                    Breno
+                </span>
+            </div>
+        </div>
+    </section>
+
     <section class="stats-grid" aria-label="Estatísticas gerais">
         <article class="stat-card">
             <span class="stat-label">Partidas</span>

@@ -124,6 +124,37 @@ class DashboardMonthTests(unittest.TestCase):
         response = self.client.get("/?month=2026-13")
         self.assertEqual(response.status_code, 400)
 
+    def test_dashboard_shows_proportional_team_wins_bars(self):
+        self.add_match(datetime(2026, 11, 10), 1, 0)
+        self.add_match(datetime(2026, 11, 11), 0, 1)
+        self.add_match(datetime(2026, 11, 12), 2, 0)
+
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            'aria-label="Vitórias: César 2, Breno 1"',
+            response.text,
+        )
+        self.assertIn(
+            'class="wins-chart-bar wins-chart-bar-cesar"\n'
+            '                        style="height: 100.0%"',
+            response.text,
+        )
+        self.assertIn(
+            'class="wins-chart-bar wins-chart-bar-breno"\n'
+            '                        style="height: 50.0%"',
+            response.text,
+        )
+
+    def test_dashboard_chart_renders_when_there_are_no_wins(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('aria-label="Vitórias: César 0, Breno 0"', response.text)
+        self.assertIn('style="height: 0%"', response.text)
+        self.assertNotIn("NaN", response.text)
+
     def test_match_form_focus_order_stays_keyboard_friendly(self):
         response = self.client.get("/matches/new")
         self.assertEqual(response.status_code, 200)

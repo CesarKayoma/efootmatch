@@ -649,6 +649,68 @@
             margin: 0;
         }
 
+        .wins-chart-area {
+            display: grid;
+            gap: 24px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin: 0 auto;
+            max-width: 500px;
+            padding-top: 4px;
+        }
+
+        .wins-chart-column {
+            display: grid;
+            gap: 8px;
+            grid-template-rows: auto 180px auto;
+            text-align: center;
+        }
+
+        .wins-chart-value {
+            color: #20283a;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .wins-chart-track {
+            align-items: flex-end;
+            background: repeating-linear-gradient(
+                to top,
+                #edf0ed 0,
+                #edf0ed 1px,
+                transparent 1px,
+                transparent 25%
+            );
+            border-bottom: 1px solid #dfe5e0;
+            display: flex;
+            height: 180px;
+            justify-content: center;
+            margin: 0 12%;
+        }
+
+        .wins-chart-bar {
+            border-radius: 6px 6px 0 0;
+            display: block;
+            width: 52%;
+        }
+
+        .wins-chart-bar-cesar {
+            background: #121479;
+        }
+
+        .wins-chart-bar-breno {
+            background: #72b66f;
+        }
+
+        .wins-chart-label {
+            align-items: center;
+            color: #343d4c;
+            display: inline-flex;
+            font-size: 12px;
+            font-weight: 700;
+            gap: 6px;
+            justify-content: center;
+        }
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2313,6 +2375,10 @@
 
             .dashboard-panel {
                 padding: 16px;
+            }
+
+            .wins-chart-track {
+                margin: 0 5%;
             }
 
             .recent-match {
