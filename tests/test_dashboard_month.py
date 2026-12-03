@@ -124,6 +124,48 @@ class DashboardMonthTests(unittest.TestCase):
         response = self.client.get("/?month=2026-13")
         self.assertEqual(response.status_code, 400)
 
+    def test_login_loads_the_shared_design_tokens(self):
+        login = self.app.test_client().get("/login")
+        self.assertEqual(login.status_code, 200)
+        self.assertIn("css/tokens.css", login.text)
+        self.assertIn("css/login.css", login.text)
+
+    def test_shared_layout_uses_accessible_landmarks_and_static_styles(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            '<a class="skip-link" href="#main-content">Pular para o conteúdo</a>',
+            response.text,
+        )
+        self.assertIn(
+            '<nav class="navbar" aria-label="Navegação principal">',
+            response.text,
+        )
+        self.assertIn(
+            'aria-current="page">Início</a>',
+            response.text,
+        )
+        self.assertEqual(response.text.count('id="main-content"'), 1)
+        self.assertIn("css/tokens.css", response.text)
+        self.assertIn("css/app.css", response.text)
+
+        stylesheet = self.client.get("/static/css/app.css")
+        self.assertEqual(stylesheet.status_code, 200)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", stylesheet.text)
+        stylesheet.close()
+
+        for path in ("/matches/", "/matches/new", "/players/", "/teams/"):
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertEqual(page.status_code, 200)
+                self.assertEqual(page.text.count('id="main-content"'), 1)
+                if path.startswith("/matches"):
+                    self.assertIn(
+                        'aria-current="page">Partidas</a>',
+                        page.text,
+                    )
+
     def test_dashboard_shows_proportional_team_wins_bars(self):
         self.add_match(datetime(2026, 11, 10), 1, 0)
         self.add_match(datetime(2026, 11, 11), 0, 1)
