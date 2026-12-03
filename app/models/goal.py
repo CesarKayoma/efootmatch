@@ -12,24 +12,28 @@ class Goal(BaseModel):
     scorer_id = db.Column(
         db.Integer,
         db.ForeignKey("players.id"),
-        nullable=False
+        nullable=False,
+        index=True,
     )
 
     assister_id = db.Column(
         db.Integer,
-        db.ForeignKey("players.id")
+        db.ForeignKey("players.id"),
+        index=True,
     )
 
     team_id = db.Column(
         db.Integer,
         db.ForeignKey("teams.id"),
-        nullable=False
+        nullable=False,
+        index=True,
     )
 
     match_id = db.Column(
         db.Integer,
         db.ForeignKey("matches.id"),
-        nullable=False
+        nullable=False,
+        index=True,
     )
 
     __table_args__ = (

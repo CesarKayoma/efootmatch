@@ -3,6 +3,8 @@ import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
 
+from sqlalchemy import event
+
 from app import create_app
 from app.extensions import db
 from app.models import Goal, Match, Player, Team, User
@@ -10,7 +12,9 @@ from app.services.match_service import (
     get_dashboard_stats,
     get_form_context,
     get_leaderboard_stats,
+    get_match_or_404,
 )
+from app.services.team_service import get_teams
 from app.time_utils import format_local_date, utc_month_bounds
 
 
@@ -119,6 +123,70 @@ class DashboardMonthTests(unittest.TestCase):
         match_list = self.client.get("/matches/")
         self.assertIn("13/11/2026", match_list.text)
         self.assertNotIn("14/11/2026", match_list.text)
+
+    def test_leaderboard_uses_one_query_for_all_categories(self):
+        self.add_match(datetime(2026, 11, 10), 2, 1)
+        statements = []
+
+        def capture_selects(connection, cursor, statement, parameters, context, executemany):
+            if statement.lstrip().upper().startswith(("SELECT", "WITH")):
+                statements.append(statement)
+
+        event.listen(db.engine, "before_cursor_execute", capture_selects)
+        try:
+            leaderboard = get_leaderboard_stats()
+        finally:
+            event.remove(db.engine, "before_cursor_execute", capture_selects)
+
+        self.assertEqual(len(statements), 1)
+        self.assertEqual(leaderboard["top_scorers"][0]["value"], 2)
+        self.assertEqual(leaderboard["top_assisters"], [])
+        self.assertEqual(leaderboard["top_motm"][0]["value"], 1)
+        self.assertEqual(leaderboard["top_participations"][0]["value"], 2)
+
+    def test_team_list_batches_player_loading(self):
+        statements = []
+
+        def capture_selects(connection, cursor, statement, parameters, context, executemany):
+            if statement.lstrip().upper().startswith(("SELECT", "WITH")):
+                statements.append(statement)
+
+        event.listen(db.engine, "before_cursor_execute", capture_selects)
+        try:
+            teams = get_teams()
+            player_names = [player.name for team in teams for player in team.players]
+        finally:
+            event.remove(db.engine, "before_cursor_execute", capture_selects)
+
+        self.assertEqual(len(statements), 2)
+        self.assertEqual(len(player_names), 2)
+
+    def test_match_detail_eager_loads_related_data(self):
+        self.add_match(datetime(2026, 11, 10), 1, 1)
+        db.session.expire_all()
+        statements = []
+
+        def capture_selects(connection, cursor, statement, parameters, context, executemany):
+            if statement.lstrip().upper().startswith(("SELECT", "WITH")):
+                statements.append(statement)
+
+        event.listen(db.engine, "before_cursor_execute", capture_selects)
+        try:
+            match = get_match_or_404(1, include_details=True)
+            detail = (
+                match.home_team.name,
+                match.away_team.name,
+                match.motm_player.name,
+                [
+                    (goal.team.name, goal.scorer.name)
+                    for goal in match.match_goals
+                ],
+            )
+        finally:
+            event.remove(db.engine, "before_cursor_execute", capture_selects)
+
+        self.assertEqual(len(statements), 2)
+        self.assertEqual(len(detail[3]), 2)
 
     def test_invalid_month_returns_bad_request(self):
         response = self.client.get("/?month=2026-13")

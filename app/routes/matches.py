@@ -55,7 +55,10 @@ def new():
 @bp.route("/<int:match_id>/edit", methods=["GET", "POST"])
 @admin_required
 def edit(match_id):
-    match = match_service.get_match_or_404(match_id)
+    match = match_service.get_match_or_404(
+        match_id,
+        include_details=request.method == "GET",
+    )
     form = MatchForm()
     context = match_service.get_form_context()
 

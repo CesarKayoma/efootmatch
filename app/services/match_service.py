@@ -1,4 +1,4 @@
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import case, func, literal, or_, select, union_all
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
@@ -125,22 +125,12 @@ def get_leaderboard_stats(limit=10, start_at=None, end_at=None):
 
     Gol contra não conta na artilharia pessoal do jogador nem nas participações.
     """
-    def ranking(query):
-        return [
-            {
-                "player_name": player_name,
-                "team_name": team_name,
-                "value": value,
-            }
-            for player_name, team_name, value in db.session.execute(
-                query.order_by(db.desc("value"), Player.id).limit(limit)
-            )
-        ]
-
     scorer_query = (
         select(
+            literal("top_scorers").label("category"),
+            Player.id.label("player_id"),
             Player.name,
-            Team.name,
+            Team.name.label("team_name"),
             func.count(Goal.id).label("value"),
         )
         .join(Goal, Goal.scorer_id == Player.id)
@@ -151,8 +141,10 @@ def get_leaderboard_stats(limit=10, start_at=None, end_at=None):
     )
     assister_query = (
         select(
+            literal("top_assisters").label("category"),
+            Player.id.label("player_id"),
             Player.name,
-            Team.name,
+            Team.name.label("team_name"),
             func.count(Goal.id).label("value"),
         )
         .join(Goal, Goal.assister_id == Player.id)
@@ -162,8 +154,10 @@ def get_leaderboard_stats(limit=10, start_at=None, end_at=None):
     )
     motm_query = (
         select(
+            literal("top_motm").label("category"),
+            Player.id.label("player_id"),
             Player.name,
-            Team.name,
+            Team.name.label("team_name"),
             func.count(Match.id).label("value"),
         )
         .join(Match, Match.man_of_the_match == Player.id)
@@ -172,8 +166,10 @@ def get_leaderboard_stats(limit=10, start_at=None, end_at=None):
     )
     participation_query = (
         select(
+            literal("top_participations").label("category"),
+            Player.id.label("player_id"),
             Player.name,
-            Team.name,
+            Team.name.label("team_name"),
             func.count(Goal.id).label("value"),
         )
         .join(
@@ -198,22 +194,73 @@ def get_leaderboard_stats(limit=10, start_at=None, end_at=None):
         participation_query, start_at, end_at
     )
 
-    return {
-        "top_scorers": ranking(scorer_query),
-        "top_assisters": ranking(assister_query),
-        "top_motm": ranking(motm_query),
-        "top_participations": ranking(participation_query),
+    def top_rows(query):
+        limited_rows = (
+            query.order_by(db.desc("value"), Player.id)
+            .limit(limit)
+            .subquery()
+        )
+        return select(
+            limited_rows.c.category,
+            limited_rows.c.player_id,
+            limited_rows.c.name,
+            limited_rows.c.team_name,
+            limited_rows.c.value,
+        )
+
+    ranking_rows = union_all(
+        top_rows(scorer_query),
+        top_rows(assister_query),
+        top_rows(motm_query),
+        top_rows(participation_query),
+    ).subquery()
+
+    leaderboard = {
+        "top_scorers": [],
+        "top_assisters": [],
+        "top_motm": [],
+        "top_participations": [],
     }
+    rows = db.session.execute(
+        select(
+            ranking_rows.c.category,
+            ranking_rows.c.name,
+            ranking_rows.c.team_name,
+            ranking_rows.c.value,
+        )
+        .order_by(
+            ranking_rows.c.category,
+            ranking_rows.c.value.desc(),
+            ranking_rows.c.player_id,
+        )
+    )
+    for category, player_name, team_name, value in rows:
+        leaderboard[category].append(
+            {
+                "player_name": player_name,
+                "team_name": team_name,
+                "value": value,
+            }
+        )
+
+    return leaderboard
 
 
 # =========================
 # CRUD de partidas
 # =========================
 
-def get_cesar_breno_teams():
+def get_cesar_breno_teams(load_players=False):
     """Retorna (time_cesar, time_breno). A liga é fixa entre esses dois times."""
-    cesar = Team.query.filter_by(name="César").first()
-    breno = Team.query.filter_by(name="Breno").first()
+    query = select(Team).where(Team.name.in_(("César", "Breno")))
+    if load_players:
+        query = query.options(selectinload(Team.players))
+    teams = {
+        team.name: team
+        for team in db.session.scalars(query)
+    }
+    cesar = teams.get("César")
+    breno = teams.get("Breno")
 
     if not cesar or not breno:
         raise MatchValidationError(
@@ -223,8 +270,9 @@ def get_cesar_breno_teams():
     return cesar, breno
 
 
-def get_match_or_404(match_id):
-    return Match.query.get_or_404(match_id)
+def get_match_or_404(match_id, include_details=False):
+    options = _match_detail_options() if include_details else ()
+    return db.get_or_404(Match, match_id, options=options)
 
 
 def get_form_context():
@@ -232,7 +280,7 @@ def get_form_context():
     Monta os dados que o template do formulário precisa:
     times fixos, jogadores por time e lista completa de jogadores (pro MOTM).
     """
-    cesar, breno = get_cesar_breno_teams()
+    cesar, breno = get_cesar_breno_teams(load_players=True)
 
     players_by_team = {
         cesar.id: [{"id": p.id, "name": p.name} for p in cesar.players],

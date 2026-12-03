@@ -1,4 +1,6 @@
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models import Player, Team
@@ -11,8 +13,16 @@ class PlayerValidationError(Exception):
 
 def list_players_by_team():
     """Retorna (time_cesar, time_breno) já com o relacionamento .players carregado."""
-    cesar = Team.query.filter_by(name="César").first()
-    breno = Team.query.filter_by(name="Breno").first()
+    teams = {
+        team.name: team
+        for team in db.session.scalars(
+            select(Team)
+            .where(Team.name.in_(("César", "Breno")))
+            .options(selectinload(Team.players))
+        )
+    }
+    cesar = teams.get("César")
+    breno = teams.get("Breno")
 
     if not cesar or not breno:
         raise PlayerValidationError(

@@ -12,7 +12,6 @@ class User(UserMixin, BaseModel):
         db.String(255),
         nullable=False,
         unique=True,
-        index=True,
     )
 
     password_hash = db.Column(

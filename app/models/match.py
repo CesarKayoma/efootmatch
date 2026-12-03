@@ -7,19 +7,26 @@ class Match(BaseModel):
     man_of_the_match = db.Column(
         db.Integer,
         db.ForeignKey("players.id"),
-        nullable=False
+        nullable=False,
+        index=True,
     )
 
     home_team_id = db.Column(
         db.Integer,
         db.ForeignKey("teams.id"),
-        nullable=False
+        nullable=False,
+        index=True,
     )
 
     away_team_id = db.Column(
         db.Integer,
         db.ForeignKey("teams.id"),
-        nullable=False
+        nullable=False,
+        index=True,
+    )
+
+    __table_args__ = (
+        db.Index("ix_matches_created_at_id", "created_at", "id"),
     )
 
     motm_player = db.relationship("Player", back_populates="motm_matches")

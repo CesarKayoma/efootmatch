@@ -13,6 +13,7 @@ class Player(BaseModel):
         db.Integer,
         db.ForeignKey("teams.id"),
         nullable=False,
+        index=True,
     )
 
     __table_args__ = (
