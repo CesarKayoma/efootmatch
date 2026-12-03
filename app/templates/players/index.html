@@ -5,7 +5,11 @@
 <main class="players-page" id="main-content" tabindex="-1">
 
     <div class="players-header">
-        <h1>Jogadores</h1>
+        <div class="page-heading">
+            <span class="dashboard-eyebrow">JOGADORES · EFOOTMATCH</span>
+            <h1>Jogadores</h1>
+            <p>Veja quem defende cada time e mantenha os elencos em dia.</p>
+        </div>
         {% if current_user.is_admin %}
             <a href="{{ url_for('players.new') }}" class="register-button">
                 + Cadastrar jogador

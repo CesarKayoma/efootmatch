@@ -14,4 +14,4 @@ class MatchForm(FlaskForm):
     # montada em memória no navegador (ex: '[{"team_id": 1, "scorer_id": 4, ...}]')
     goals_json = HiddenField("Goals", default="[]")
 
-    submit = SubmitField("Save Match!")
+    submit = SubmitField("Salvar partida")

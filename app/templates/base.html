@@ -55,18 +55,20 @@
     <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
     <div class="page">
         <nav class="navbar" aria-label="Navegação principal">
-            <a href="{{ url_for('home.home') }}">
-                <img src="{{ url_for('static', filename='logo_name.png') }}" class="logo" alt="eFootMatch">
+            <a class="brand-link" href="{{ url_for('home.home') }}">
+                <span class="brand-wordmark"><span>e</span>FootMatch</span>
             </a>
-            <hr>
-            <a href="{{ url_for('home.home') }}"
-               class="navs"{% if request.endpoint == 'home.home' %} aria-current="page"{% endif %}>Início</a>
-            <a href="{{ url_for('matches.home') }}"
-               class="navs"{% if request.endpoint and request.endpoint.startswith('matches.') %} aria-current="page"{% endif %}>Partidas</a>
-            <a href="{{ url_for('teams.home') }}"
-               class="navs"{% if request.endpoint and request.endpoint.startswith('teams.') %} aria-current="page"{% endif %}>Times</a>
-            <a href="{{ url_for('players.home') }}"
-               class="navs"{% if request.endpoint and request.endpoint.startswith('players.') %} aria-current="page"{% endif %}>Jogadores</a>
+            <span class="nav-caption">CONFRONTO 01</span>
+            <div class="nav-links">
+                <a href="{{ url_for('home.home') }}"
+                   class="navs"{% if request.endpoint == 'home.home' %} aria-current="page"{% endif %}>Início</a>
+                <a href="{{ url_for('matches.home') }}"
+                   class="navs"{% if request.endpoint and request.endpoint.startswith('matches.') %} aria-current="page"{% endif %}>Partidas</a>
+                <a href="{{ url_for('teams.home') }}"
+                   class="navs"{% if request.endpoint and request.endpoint.startswith('teams.') %} aria-current="page"{% endif %}>Times</a>
+                <a href="{{ url_for('players.home') }}"
+                   class="navs"{% if request.endpoint and request.endpoint.startswith('players.') %} aria-current="page"{% endif %}>Jogadores</a>
+            </div>
             {% if current_user.is_authenticated %}
                 {% set user_email = current_user.email|lower %}
                 {% if 'cesar' in user_email %}

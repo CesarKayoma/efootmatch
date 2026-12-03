@@ -4,6 +4,7 @@
 
 <main class="match-form-page" id="main-content" tabindex="-1">
 
+    <span class="dashboard-eyebrow">PARTIDAS · HISTÓRICO</span>
     <h1>{{ "Editar partida" if match else "Registrar partida" }}</h1>
 
     <!-- Resumo ao vivo: placar + lista de gols já adicionados -->
@@ -53,7 +54,7 @@
             <div class="entry-fields">
 
                 <div class="combo-field">
-                    <label for="scorer-input">Goal:</label>
+                    <label for="scorer-input">Artilheiro</label>
                     <div class="combo">
                         <input
                             type="text"
@@ -72,17 +73,17 @@
 
                 <label class="own-goal-check">
                     <input type="checkbox" id="own-goal-checkbox">
-                    Own Goal
+                    Gol contra
                 </label>
 
                 <button type="button" id="add-goal-btn" class="add-goal-button">
-                    + Add goal
+                    Adicionar gol
                 </button>
 
             </div>
 
             <div class="combo-field" id="assist-field" aria-live="polite">
-                <label for="assist-input">Assist:</label>
+                <label for="assist-input">Assistência</label>
                 <div class="combo">
                     <input
                         type="text"
@@ -104,7 +105,7 @@
         <hr class="divider">
 
         <div class="combo-field motm-field">
-            <label for="motm-input">MOTM:</label>
+            <label for="motm-input">Destaque da partida (MOTM)</label>
             <div class="combo">
                 <input
                     type="text"

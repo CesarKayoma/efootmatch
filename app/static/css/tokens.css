@@ -1,22 +1,39 @@
 :root {
     --font-sans:
-        "Inter",
+        "Aptos",
         ui-sans-serif,
         system-ui,
         -apple-system,
         BlinkMacSystemFont,
         "Segoe UI",
         sans-serif;
+    --font-editorial:
+        "Iowan Old Style",
+        "Palatino Linotype",
+        "Book Antiqua",
+        Georgia,
+        serif;
+    --font-mono:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
 
-    --color-primary: #121479;
-    --color-primary-hover: #22258e;
-    --color-brand-green: #72b66f;
-    --color-success: #247a3d;
-    --color-text: #20283a;
-    --color-heading: #172044;
-    --color-muted: #687485;
-    --color-background: #f7faf7;
-    --color-border: #e5e9e6;
-    --color-border-subtle: #edf0ed;
-    --color-focus: #8fd18a;
+    --color-canvas: #efede4;
+    --color-surface: #f9f8f2;
+    --color-paper: #fffef9;
+    --color-ink: #1d2722;
+    --color-ink-soft: #3e4b43;
+    --color-muted: #657067;
+    --color-line: #d7d4c9;
+    --color-line-strong: #b7b5a9;
+    --color-primary: #253b5a;
+    --color-primary-hover: #1b2d45;
+    --color-cesar: #304c78;
+    --color-cesar-soft: #e6ebf2;
+    --color-breno: #3d704d;
+    --color-breno-soft: #e8efe7;
+    --color-success: #2f6846;
+    --color-danger: #a04436;
+    --color-focus: #28684d;
 }
